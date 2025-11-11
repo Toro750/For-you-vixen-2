@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Will you be my girlfriend?</title>
+  <meta name="description" content="Tap the envelope to open — a cute proposal designed for mobile and GitHub Pages." />
+  <style>
+    :root{
+      --bg:#fff6fb;
+      --card:#ffffff;
+      --accent-1:#ff6ea6;
+      --accent-2:#7aa8ff;
+      --muted:#6b6b6b;
+      --radius:14px;
+      --shadow:0 10px 30px rgba(50,30,60,.12);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;padding:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--bg),#ffffff);padding:18px}
+
+    .wrap{width:min(520px,96vw);}
+
+    /* Envelope area */
+    .envelope {
+      width:100%;background:linear-gradient(180deg,#fff,#fff);border-radius:18px;position:relative;overflow:visible;padding:18px;
+      box-shadow:var(--shadow);touch-action:manipulation;
+    }
+
+    .canvas{
+      width:100%;height:calc(100vw * 0.5);max-height:320px;min-height:220px;position:relative;display:flex;align-items:center;justify-content:center;user-select:none;
+    }
+
+    /* flap */
+    .flap{position:absolute;left:6%;right:6%;top:8%;height:52%;z-index:6;display:flex;align-items:flex-start;justify-content:center;pointer-events:auto;transition:transform .55s cubic-bezier(.2,.9,.28,1);transform-origin:50% 0%;border-radius:14px}
+    .flap .triangle{width:0;height:0;border-left:calc(44% ) solid transparent;border-right:calc(44%) solid transparent;border-bottom:calc(56%) solid var(--accent-1);filter:drop-shadow(0 6px 16px rgba(0,0,0,.08));}
+
+    .body{position:absolute;left:4%;right:4%;bottom:10%;top:26%;background:linear-gradient(180deg,#fff,#fff);border-radius:12px;border:1px solid rgba(0,0,0,.04);z-index:3;display:flex;align-items:center;justify-content:center;padding:14px}
+
+    .paper{position:relative;width:90%;height:82%;background:linear-gradient(180deg,#fff,#fffcfe);border-radius:10px;box-shadow:0 8px 20px rgba(20,20,40,.06);z-index:2;display:flex;align-items:center;justify-content:center;padding:14px;transform-origin:50% 0%;transition:transform .45s ease}
+
+    .seal{position:absolute;left:50%;transform:translateX(-50%);top:20%;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent-1),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;z-index:7;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+
+    /* message inside */
+    .message{opacity:0;transform:translateY(8px);transition:all .45s ease;text-align:center;padding:6px}
+    .message h1{font-size:18px;margin:0 0 6px 0}
+    .message p{margin:6px 0;color:var(--muted);line-height:1.5;font-size:15px}
+
+    .options{display:flex;gap:10px;justify-content:center;margin-top:12px}
+    .btn{flex:1;padding:12px 10px;border-radius:12px;border:0;font-weight:700;font-size:15px;cursor:pointer}
+    .btn:active{transform:translateY(1px)}
+    .btn-yes{background:linear-gradient(90deg,var(--accent-1),#ffb3d1);color:white}
+    .btn-yes2{background:linear-gradient(90deg,var(--accent-2),#bfe0ff);color:#05345b}
+
+    .hint{font-size:13px;color:var(--muted);text-align:center;margin-top:12px}
+
+    /* open state */
+    .open .flap{transform:rotateX(180deg) translateY(-6%)}
+    .open .paper{transform:translateY(-28%)}
+    .open .message{opacity:1;transform:translateY(0)}
+
+    /* celebration */
+    .celebrate{display:none;text-align:center;margin-top:12px;font-weight:700;color:var(--accent-1)}
+    .celebrated .celebrate{display:block}
+
+    /* confetti pieces */
+    .confetti-piece{position:fixed;left:50%;top:0;width:10px;height:6px;border-radius:2px;z-index:9999;pointer-events:none}
+
+    /* small footer */
+    .footer{font-size:13px;color:var(--muted);text-align:center;margin-top:12px}
+
+    @media (min-width:420px){
+      .canvas{height:240px}
+      .flap .triangle{border-left:calc(40% ) solid transparent;border-right:calc(40%) solid transparent;border-bottom:calc(60%) solid var(--accent-1)}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="envelope" id="envelope" role="button" aria-label="Open envelope" tabindex="0">
+      <div class="canvas">
+        <div class="flap" id="flap"><div class="triangle" aria-hidden="true"></div></div>
+        <div class="seal" aria-hidden="true">❤</div>
+        <div class="body"></div>
+        <div class="paper" id="paper">
+          <div class="message" id="message">
+            <h1>Hi —</h1>
+            <p>I admire you so much. Your voice is beautiful, your laugh brightens my day, and who you are — so real — is exactly my type. You make everything better.</p>
+            <p style="font-weight:700;margin-top:6px">Will you be my girlfriend?</p>
+            <div class="options">
+              <button class="btn btn-yes" id="yes">Yes 💖</button>
+              <button class="btn btn-yes2" id="yes2">Yes, always ✨</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hint">Tap the envelope to open it • Works on mobile</div>
+    <div class="celebrate" id="celebrateText">She said yes! 💕 Save this moment.</div>
+    <div class="footer">Tip: rename file to <code>index.html</code> and host on GitHub Pages.</div>
+  </div>
+
+  <script>
+    // Simple, mobile-friendly behavior. No external libs.
+    const envelope = document.getElementById('envelope');
+    const flap = document.getElementById('flap');
+    const paper = document.getElementById('paper');
+    const message = document.getElementById('message');
+    const celebrateText = document.getElementById('celebrateText');
+
+    let opened = false;
+
+    function openEnvelope(){
+      if(opened) return;
+      opened = true;
+      envelope.classList.add('open');
+      // show message immediately (for slow devices keep it snappy)
+      message.style.opacity = '1';
+    }
+
+    envelope.addEventListener('click', openEnvelope);
+    envelope.addEventListener('touchstart', (e)=>{ e.preventDefault(); openEnvelope(); });
+    envelope.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' ') openEnvelope(); });
+
+    // celebration: small confetti pieces using requestAnimationFrame
+    function spawnConfetti(){
+      const colors = ['#ff6ea6','#ffd36b','#7aa8ff','#9effc1','#d18bff'];
+      const count = 40;
+      for(let i=0;i<count;i++){
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        const size = Math.random()*10 + 6;
+        el.style.width = size + 'px';
+        el.style.height = (size*0.6) + 'px';
+        el.style.left = Math.random()*100 + '%';
+        el.style.background = colors[Math.floor(Math.random()*colors.length)];
+        document.body.appendChild(el);
+
+        // animate using CSS transform + rAF
+        const duration = 2200 + Math.random()*1800;
+        const start = performance.now();
+        const startX = el.getBoundingClientRect().left;
+        const drift = (Math.random()-0.5) * 300;
+        const rotate = (Math.random()-0.5) * 720;
+
+        function frame(now){
+          const t = Math.min(1,(now-start)/duration);
+          const ease = (--t)*t*t+1; // easeOut
+          el.style.transform = `translate(${drift*ease}px, ${window.innerHeight*ease}px) rotate(${rotate*ease}deg)`;
+          el.style.opacity = 1 - ease;
+          if(now - start < duration) requestAnimationFrame(frame);
+          else try{ el.remove() }catch(e){}
+        }
+        requestAnimationFrame(frame);
+      }
+    }
+
+    function celebrate(text){
+      document.body.classList.add('celebrated');
+      celebrateText.textContent = text;
+      celebrateText.scrollIntoView({behavior:'smooth',block:'center'});
+      spawnConfetti();
+    }
+
+    document.getElementById('yes').addEventListener('click',()=>{ celebrate('She said YES! 💖✨') });
+    document.getElementById('yes2').addEventListener('click',()=>{ celebrate('She said YES, always! 💞') });
+
+    // usability: if user opens envelope and taps the paper area, toggle focus
+    paper.addEventListener('click',(e)=>{ if(!opened) openEnvelope(); });
+  </script>
+</body>
+</html>
